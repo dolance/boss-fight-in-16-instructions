@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boss Fight in 16 Instructions</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell header-inner">
+      <div><h1>Boss Fight <span>in 16 Instructions</span></h1>
+        <p>Program your fighter. Read the boss. Find a way to win.</p></div>
+      <label for="encounter">Encounter
+        <select id="encounter">
+          <option value="warden">Iron Warden · Tutorial</option>
+          <option value="scramble">Scramble · Status jam</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel arena-panel" aria-labelledby="arena-heading">
+        <div class="panel-heading">
+          <h2 id="arena-heading">Arena</h2>
+          <div class="turn">Turn <output id="turn">1</output> / 24</div>
+        </div>
+        <div class="arena" id="arena" data-tell="OPEN">
+          <div class="arena-sky"></div>
+          <div class="tell" id="tell">Boss tell · Open</div>
+          <div class="sprites" aria-hidden="true">
+            <div class="sprite player-sprite" id="player-sprite"></div>
+            <div class="sprite boss-sprite" id="boss-sprite"></div>
+          </div>
+        </div>
+        <div class="meters">
+          <div><label for="fighter-hp">Fighter</label><output id="fighter-value">8 / 8</output>
+            <progress id="fighter-hp" value="8" max="8"></progress></div>
+          <div><label for="boss-hp" id="boss-name">Iron Warden</label><output id="boss-value">10 / 10</output>
+            <progress id="boss-hp" value="10" max="10"></progress></div>
+        </div>
+        <div class="combat-status">
+          <span>Charge <strong id="charge">0 / 2</strong></span>
+          <span>Powered strike <strong id="jam">Available</strong></span>
+        </div>
+        <div class="narrator" aria-live="polite">
+          <div><h3 id="result">Ready to fight</h3>
+            <p id="callout">Guard when the boss attacks. Strike when it’s open.</p></div>
+          <button type="button" id="show-event" class="quiet" hidden>Show me</button>
+        </div>
+      </section>
+      <section class="panel strategy" aria-labelledby="strategy-heading">
+        <div class="panel-heading">
+          <h2 id="strategy-heading">Strategy</h2>
+          <output class="turn" id="slots">0 / 16 slots</output>
+        </div>
+        <label class="field" for="examples">Example program<select id="examples"></select></label>
+        <label class="sr-only" for="source">Assembly source</label>
+        <div class="editor">
+          <pre id="line-numbers" aria-hidden="true">01</pre>
+          <textarea id="source" rows="9" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="assemble">Assemble &amp; reset</button>
+          <button type="button" id="run" class="primary">Run fight</button>
+        </div>
+        <div class="actions steps">
+          <button type="button" id="step">Step instruction</button>
+          <button type="button" id="step-turn">Step turn</button>
+          <button type="button" id="rewind">Rewind turn</button>
+        </div>
+        <p class="note" role="status" id="assembly-status"></p>
+      </section>
+    </div>
+    <section class="panel debugger" aria-labelledby="debugger-heading">
+      <div class="panel-heading">
+        <h2 id="debugger-heading">Debugger</h2>
+        <button type="button" id="live" class="quiet">Follow live</button>
+      </div>
+      <div class="debug-grid">
+        <div class="inspect">
+          <p class="note" id="inspection">Live machine</p>
+          <dl class="registers">
+            <div><dt>PC</dt><dd id="pc">00</dd></div>
+            <div><dt>A</dt><dd id="accumulator">00</dd></div>
+            <div><dt>Status F0</dt><dd id="status-byte">00</dd></div>
+          </dl>
+          <h3>Scratch RAM <span>· hex</span></h3>
+          <ol id="scratch" class="scratch" aria-label="Scratch memory"></ol>
+          <h3>Program bytes <span>· hex</span></h3>
+          <div class="code-table">
+            <table>
+              <thead><tr><th>Addr</th><th>Bytes</th><th>Instruction</th><th>Line</th></tr></thead>
+              <tbody id="disassembly"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="trace">
+          <h3>Execution trace</h3>
+          <p id="trace-empty" class="note">Step an instruction or run the fight to see events.</p>
+          <ol id="trace-list" aria-label="Execution events"></ol>
+          <div id="event-detail" class="event-detail" hidden>
+            <h4 id="event-title"></h4><p id="event-description"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <details class="panel reference">
+      <summary>Assembly and combat reference</summary>
+      <div class="reference-body">
+        <p>One instruction per line. End a label with <code>:</code> and start a comment with <code>#</code>. Hexadecimal operands use <code>0x</code>.</p>
+        <dl>
+          <dt><code>LDI n</code> / <code>ADDI n</code></dt><dd>Set A or add a byte to A. Addition wraps at 256.</dd>
+          <dt><code>LOAD addr</code> / <code>STORE addr</code></dt><dd>Read or write scratch RAM at 0x00–0x0F.</dd>
+          <dt><code>SENSE name</code></dt><dd>Read ATTACK, JAM, READY, HP, or BOSS into A.</dd>
+          <dt><code>JNZ label</code> / <code>JMP label</code></dt><dd>Jump when A is nonzero, or jump unconditionally.</dd>
+          <dt><code>ACT name</code></dt><dd>End the turn with STRIKE, GUARD, CHARGE, POWER, or REPAIR.</dd>
+        </dl>
+        <p>Quick strikes deal 2 damage. Powered strikes deal 6 when both charge points are filled and the move is available. Repair consumes a turn and clears the jam. On an Attack turn, guard to avoid 4 damage.</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
