@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 const pages = new Map([
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
+  ['/sprites/fighter.png', ['sprites/fighter.png', 'image/png']],
+  ['/sprites/warden.png', ['sprites/warden.png', 'image/png']],
+  ['/sprites/scramble.png', ['sprites/scramble.png', 'image/png']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/machine.js', ['machine.js', 'text/javascript']],
   ['/examples.js', ['examples.js', 'text/javascript']],
@@ -20,7 +23,8 @@ createServer(async (request, response) => {
 
   try {
     const body = await readFile(new URL(page[0], import.meta.url));
-    response.writeHead(200, { 'Content-Type': page[1] + '; charset=utf-8' });
+    const type = page[1].startsWith('image/') ? page[1] : page[1] + '; charset=utf-8';
+    response.writeHead(200, { 'Content-Type': type });
     response.end(body);
   } catch {
     response.writeHead(500).end('Could not load the game');
