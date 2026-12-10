@@ -34,7 +34,13 @@ test('assembler rejects malformed or out-of-range input with source line numbers
     ['# blank', /Line 1: Enter at least/],
   ];
   for (const [source, expected] of cases) assert.throws(() => assemble(source), expected);
+});
+
+test('assembles exactly 16 instructions into 32 bytes', () => {
   assert.equal(assemble('ACT GUARD\n'.repeat(LIMITS.slots)).bytes.length, 32);
+});
+
+test('rejects a 17th instruction on line 17', () => {
   assert.throws(() => assemble('ACT GUARD\n'.repeat(LIMITS.slots + 1)), /Line 17: Program exceeds/);
 });
 
@@ -93,12 +99,15 @@ test('Scramble jams F0 before the player action and defeats an unprepared charge
   assert.ok(fight.trace.some((e) => e.message === 'Powered strike failed. Charged strike is disabled.'));
 });
 
-test('quick strikes and repair are separate winning strategies for Scramble', () => {
+test('guard and strike beats Scramble with the jam still active', () => {
   const quick = example('quick', 'scramble');
   finish(quick);
   assert.equal(quick.state.outcome, 'victory');
   assert.equal(quick.state.turn, 9);
   assert.equal(quick.state.memory[STATUS_ADDRESS], 1);
+});
+
+test('repair and power strike clears the jam and beats Scramble', () => {
   const repair = example('repair', 'scramble');
   finish(repair);
   assert.equal(repair.state.outcome, 'victory');

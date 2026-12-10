@@ -17,16 +17,45 @@ npm test
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173) after starting the
 server. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
 
-## Play and present
+## Scramble demos
+
+Start the game and choose **Scramble · Status jam** from **Encounter**.
+Choose the program below from **Example program**. The game loads and
+assembles the preset automatically. The full source for both presets
+is in [examples.js](examples.js).
+
+### Guard and strike
+
+- **Input** — Select **Guard and strike**. The program uses `SENSE ATTACK`
+  and `JNZ guard` to choose between `ACT GUARD` and `ACT STRIKE`.
+- **Expected** — Guard against attacks and win with quick strikes even
+  while the powered strike is disabled.
+- **Run it** — Click **Step turn** four times to see the jam and the
+  arena change. Click **Run fight** to continue.
+- **Actual** — Victory on turn **9**. Status byte `0xF0` is still `01`,
+  and the arena is still corrupted.
+
+### Repair and power strike
+
+- **Input** — Select **Repair and power strike**. The program uses
+  `SENSE JAM` and `JNZ repair` to reach `ACT REPAIR`.
+- **Expected** — Clear the jam without spending the saved charge,
+  then win using powered strikes.
+- **Run it** — Click **Step turn** three times. On turn 4, click
+  **Step instruction** four times to see `A = 01` in the Debugger.
+  Click **Step instruction** twice more to branch and repair.
+  Click **Run fight** to continue.
+- **Actual** — The repair changed `0xF0` from `01` to `00`, kept
+  charge at **2 / 2**, and restored the arena. The program won on turn **17**.
+
+## More ways to play
 
 1. Run **Attack every turn** against **Iron Warden**. Then try
    **Guard and strike**. Step the conditional branch on an Attack turn.
 2. Switch to **Scramble** and load **Charge without repair**. Use
    **Step turn** four times. **Show me** selects the boss's write to F0.
    The program keeps its charge, but the move cannot fire.
-3. Add a jam branch or select **Repair and power strike**. Repair clears
-   F0 while preserving charge. Use **Rewind turn** to repeat any turn
-   with the same events. **Guard and strike** is a second solution.
+3. Use **Rewind turn** to repeat a turn and compare its trace.
 4. Write your own strategy, click **Assemble & reset**, and inspect the
    two bytes for each instruction before you run it.
 
@@ -74,10 +103,24 @@ VM's instruction events. The arena, debugger, and narrator use that same
 trace. Turn checkpoints capture VM and combat state so a rewind restores
 both and truncates the trace before the replay.
 
-Tests verify known encodings, diagnostics, state persistence, execution
-limits, boss writes, both winning approaches, and identical replay after
-rewind. The expected outcomes are tutorial defeat on turn 6, tutorial
-victory on turn 7, and Scramble victories on turns 9 and 17.
+## Test results
+
+`npm test` reported **11 passed, 0 failed**. The inputs and assertions
+are in [test/machine.test.js](test/machine.test.js).
+
+| Test | Input | Expected | Actual |
+|---|---|---|---|
+| Instruction encoding | Five instructions with a forward jump | 10 bytes, jump target `0x08`, source lines preserved | Pass — emitted `01 FE 02 03 06 08 07 00 08 01` and mapped lines 3–7 |
+| Invalid assembly | Undefined and duplicate labels, invalid operands, and other malformed source | Errors identify the source line | Pass — all 11 inputs produced the expected line-specific errors |
+| Slot limit | 16 copies of `ACT GUARD` | Assemble successfully | Pass — emitted 32 bytes |
+| Over the slot limit | 17 copies of `ACT GUARD` | Reject instruction 17 | Pass — reported the limit on line 17 |
+| VM state across turns | Add 2 to 255, store the result, guard, and load it on the next turn | Wrap to 1 and preserve RAM and the program counter | Pass — RAM held 1, execution resumed at byte 8, and the load restored 1 into A |
+| VM execution faults | A loop with no `ACT` and bytecode with an odd jump address | Halt both safely | Pass — loop halted after 32 instructions and the invalid jump faulted |
+| Iron Warden strategies | Attack every turn and Guard and strike | Attacking alone loses and guarding wins | Pass — defeat on turn 6, victory on turn 7, and both branch paths executed |
+| Scramble without repair | Charge without repair | Boss jams before the player acts and the powered strike fails | Pass — `0xF0` became `01` on turn 4 and the fight timed out on turn 24 |
+| Scramble with quick strikes | Guard and strike | Win while the powered strike is still jammed | Pass — victory on turn 9 with `0xF0 = 01` |
+| Scramble with repair | Repair and power strike | Clear the jam, retain charge, and win | Pass — `0xF0` changed from `01` to `00` with charge at 2, and the fighter won on turn 17 |
+| Rewind and replay | Play Scramble turn 4, rewind it, then replay it | Restore the prior state and reproduce the same trace | Pass — restored state and replayed trace both matched |
 
 ## Development and acknowledgments
 
