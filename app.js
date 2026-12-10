@@ -119,8 +119,8 @@ function drawArena(boss, events) {
   arena.dataset.jammed = Boolean(jam);
   arena.dataset.actor = arenaCue?.actor ?? '';
   write('arena-actor', arenaCue?.label ?? (state?.pending === false && outcome === 'playing' ? 'Fighter executing' : 'Ready'));
-  const tellLabel = arenaCue && arenaCue.event.turn !== state.turn ? 'Next tell' : 'Boss tell';
-  write('tell', tellLabel + ' · ' + tell[0] + tell.slice(1).toLowerCase());
+  const intentLabel = arenaCue && arenaCue.event.turn !== state.turn ? 'Next boss intent' : 'Boss intent';
+  write('tell', intentLabel + ' · ' + tell[0] + tell.slice(1).toLowerCase());
   write('turn', state?.turn ?? 1);
   write('boss-name', boss.name);
   write('fighter-value', hp + ' / 8');

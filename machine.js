@@ -150,7 +150,7 @@ export class Battle {
       traceLength: this.trace.length,
     });
     s.pending = false;
-    this.record('tell', 'Boss tell: ' + s.tell + '.');
+    this.record('tell', 'Boss intent: ' + s.tell + '.');
     if (s.tell === 'SCRAMBLE') {
       const before = s.memory[STATUS_ADDRESS];
       s.memory[STATUS_ADDRESS] = 1;
