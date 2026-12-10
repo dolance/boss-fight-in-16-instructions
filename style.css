@@ -74,15 +74,19 @@ button:disabled { cursor: default; opacity: .48; }
 [data-tell="ATTACK"] .tell { color: var(--red); }
 [data-tell="SCRAMBLE"] .tell { color: var(--amber); }
 .sprites { height: 12.5rem; display: flex; align-items: end; justify-content: space-around; gap: 1rem; padding: 2.8rem 1rem 2.15rem; }
-.sprite { display: grid; grid-template-columns: repeat(11, 1fr); width: min(7.5rem, 36%); }
-.boss-sprite { width: min(9.2rem, 44%); }
+.sprite { display: grid; grid-template-columns: repeat(15, 1fr); width: min(8rem, 36%); }
+.boss-sprite { width: min(9.5rem, 44%); }
 .sprite i { aspect-ratio: 1; }
-.sprite .armor { background: #71d8c3; }
-.sprite .shade { background: #336f81; }
-.sprite .light { background: #f6e4a7; }
-.boss-sprite .armor { background: #ef8d9c; }
-.boss-sprite .shade { background: #984f77; }
-.boss-sprite .light { background: #fbe2a8; }
+.sprite .armor { background: #0c0a13; }
+.sprite .shade { background: #8d869f; }
+.sprite .light { background: #e4d8fb; }
+.sprite .accent { background: #a93d64; }
+.boss-sprite .armor { background: #201927; }
+.boss-sprite .shade { background: #9790ad; }
+.boss-sprite .light { background: #e4c6ff; }
+.boss-sprite[data-boss="scramble"] .armor { background: #201226; }
+.boss-sprite[data-boss="scramble"] .shade { background: #915db1; }
+.boss-sprite[data-boss="scramble"] .accent { background: #ca9bf4; }
 .meters { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .8rem; }
 .meters > div { flex-wrap: wrap; justify-content: space-between; gap: .12rem .35rem; }
 .meters output { font-size: .8rem; }

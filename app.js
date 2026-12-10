@@ -21,23 +21,32 @@ let timer = null;
 let selectedEvent = null;
 
 function sprite(id, rows) {
-  const classes = { '#': 'armor', '+': 'light', '-': 'shade', '.': '' };
-  const tiles = [...rows.join('')].map((pixel) => {
+  const classes = { '#': 'armor', '+': 'light', '-': 'shade', '*': 'accent', '.': '' };
+  const tiles = [...rows.map((row) => row.padEnd(15, '.')).join('')].map((pixel) => {
     const tile = document.createElement('i');
     tile.className = classes[pixel];
     return tile;
   });
-  byId(id).append(...tiles);
+  byId(id).replaceChildren(...tiles);
 }
 
 sprite('player-sprite', [
-  '...###.....', '..####-....', '..#+#--....', '...###.....', '..####..+..',
-  '.###---.+..', '.#.-##-#+..', '...###..+..', '...#.#.....', '..##.##....',
+  '......----', '.....-####-', '.....-#+#++', '.....-#####', '......-###',
+  '..**...**', '.**.**.-###..-', '......-###--###', '.....-#.-##.-#-',
+  '....-#..-##', '.......-#.-#', '......-#...-#', '.....-##...-##',
 ]);
-sprite('boss-sprite', [
-  '.#.......#.', '.##.....##.', '..#######..', '..#+###+#..', '...-----...',
-  '.#########.', '###.#-#.###', '-#..###..#-', '...##.##...', '..##...##..',
-]);
+const bossSprites = {
+  warden: [
+    '......---', '.....-###-', '....-##+#--', '....-##+#--',
+    '..---####----', '.-###-##-######', '.-#--####-#####', '.-#.-####-##+##',
+    '.+#..-###-#####', '.##..-###.-###', '....-##-##.-#', '....-#..-#', '...-##..-##',
+  ],
+  scramble: [
+    '.......--', '......-##-...*', '.....-####-', '..*.-##++##-', '...-####++##-',
+    '....---####--', '..*.-#------#', '...-##------##.*', '..-##-##---###-',
+    '..-#.-##-#-##', '.....-#..-###.*', '...*......-#', '...........#',
+  ],
+};
 
 examples.add(new Option('Custom strategy', 'custom'));
 for (const { id, title } of EXAMPLES) examples.add(new Option(title, id));
@@ -108,6 +117,11 @@ function latest(events, kind) {
 }
 
 function drawArena(boss, events) {
+  const bossSprite = byId('boss-sprite');
+  if (bossSprite.dataset.boss !== encounter.value) {
+    sprite('boss-sprite', bossSprites[encounter.value]);
+    bossSprite.dataset.boss = encounter.value;
+  }
   const state = battle?.state;
   const hp = state?.hp ?? 8;
   const bossHp = state?.bossHp ?? boss.maxHp;
