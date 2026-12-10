@@ -28,12 +28,17 @@
           <div class="turn">Turn <output id="turn">1</output> / 24</div>
         </div>
         <div class="arena" id="arena" data-tell="OPEN">
-          <div class="arena-sky"></div>
-          <div class="tell" id="tell">Boss tell · Open</div>
-          <div class="sprites" aria-hidden="true">
-            <img class="sprite player-sprite" src="sprites/fighter.png" alt="">
-            <img class="sprite boss-sprite" id="boss-sprite" src="sprites/warden.png" alt="">
+          <div class="arena-scene" id="arena-scene" aria-hidden="true">
+            <div class="arena-sky"></div>
+            <div class="arena-fighter" id="fighter-motion"><img class="sprite player-sprite" src="sprites/fighter.png" alt=""></div>
+            <div class="arena-opponent" id="boss-motion"><img class="sprite boss-sprite" id="boss-sprite" src="sprites/warden.png" alt=""></div>
+            <div class="arena-interference" id="arena-interference"></div>
           </div>
+          <div class="arena-labels">
+            <span class="actor" id="arena-actor">Ready</span>
+            <span class="tell" id="tell">Boss tell · Open</span>
+          </div>
+          <span class="arena-damage" id="arena-damage" aria-hidden="true"></span>
         </div>
         <div class="meters">
           <div><label for="fighter-hp">Fighter</label><output id="fighter-value">8 / 8</output>
