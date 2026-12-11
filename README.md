@@ -1,8 +1,9 @@
 # Boss Fight in 16 Instructions
 
-A turn-based programming game for CS 240. Write a strategy in a custom
-assembly language, assemble it into bytes, and watch the bytes govern
-your fighter. Scramble changes status byte `0xF0` mid-fight. Plan for
+A turn-based programming game for CS 240. **Arena Assembly** is the custom
+language I built for the game. Write a strategy in Arena Assembly,
+assemble it into bytes, and run it to control your fighter. Scramble
+changes status byte `0xF0` mid-fight. Plan for
 the jam or find a way to win while your powered strike is disabled.
 
 ## Run locally
@@ -20,9 +21,9 @@ server. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
 ## Scramble demos
 
 Start the game and choose **Scramble · Status jam** from **Encounter**.
-Choose the program below from **Example program**. The game loads and
-assembles the preset automatically. The full source for both presets
-is in [examples.js](examples.js).
+Choose one of the two Arena Assembly programs below from **Example program**.
+The game loads and assembles the preset automatically. The full source for
+both programs is in [examples.js](examples.js).
 
 ### Guard and strike
 
@@ -59,7 +60,7 @@ is in [examples.js](examples.js).
 4. Write your own strategy, click **Assemble & reset**, and inspect the
    two bytes for each instruction before you run it.
 
-## Machine reference
+## Arena Assembly reference
 
 There are 16 instruction slots, 16 bytes of scratch RAM at 00–0F, and
 one 8-bit accumulator, A. Each instruction occupies two bytes. The
